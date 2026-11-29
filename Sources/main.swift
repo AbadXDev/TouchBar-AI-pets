@@ -163,7 +163,7 @@ final class StatusModel {
         }
     }
 
-    /// Si existe el statusline de touchbar-claude, muestra modelo, contexto y límites.
+    /// Si está instalada la integración de Claude Code, muestra modelo, contexto y límites.
     private func claudeStatusLines() -> [String]? {
         let url = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".claude/claudebar/status.json")
@@ -279,7 +279,7 @@ final class StatusModel {
         return (.muse, mm)
     }
 
-    /// Lee las sesiones de Claude Code que escriben los hooks de touchbar-claude
+    /// Lee las sesiones de Claude Code que escriben los hooks de la integración de este repo
     /// (~/.claude/claudebar/sessions), si están instalados. Formato por archivo:
     /// "estado desde inicioTrabajo actualizado herramienta".
     private func readClaudeSessions() {
@@ -504,6 +504,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         trayView.needsDisplay = true
     }
 
+    @objc func openGitHub() {
+        if let url = URL(string: "https://github.com/AbadXDev/TouchBar-AI-pets") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     @objc func showBar() { PrivateTouchBar.present(bar, trayId: trayId) }
     @objc func hideBar() { PrivateTouchBar.minimize(bar) }
 
@@ -529,6 +535,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         menu.delegate = self
         statusLine.isEnabled = false
         menu.addItem(statusLine)
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let info = NSMenuItem(title: "TouchBar AI Pets v\(ver) · @AbadXDev", action: nil, keyEquivalent: "")
+        info.isEnabled = false
+        menu.addItem(info)
+        let gh = menu.addItem(withTitle: "Ver en GitHub", action: #selector(openGitHub), keyEquivalent: "")
+        gh.target = self
         menu.addItem(.separator())
         let show = menu.addItem(withTitle: "Mostrar en la Touch Bar", action: #selector(showBar), keyEquivalent: "")
         show.target = self
