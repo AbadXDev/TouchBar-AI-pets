@@ -9,9 +9,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>dev.abadx.touchbaraipets</string>
 	<key>CFBundleVersion</key>
-	<string>6</string>
+	<string>7</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.3</string>
+	<string>2.3.1</string>
 	<key>CFBundleExecutable</key>
 	<string>TouchBarAIPets</string>
 	<key>CFBundleIconFile</key>

@@ -298,13 +298,13 @@ enum MascotRenderer {
             // Vista de detalles (mantener presionado): hasta 3 líneas pequeñas.
             let para = NSMutableParagraphStyle()
             para.lineBreakMode = .byTruncatingTail
-            let lines = Array(scene.details.prefix(3))
-            let lineH: CGFloat = 10
+            let lines = Array(scene.details.prefix(4))
+            let lineH: CGFloat = min(10, bounds.height / CGFloat(max(1, lines.count)))
             var ly = bounds.midY - (lineH * CGFloat(lines.count)) / 2
             for (i, line) in lines.enumerated() {
                 let s = NSAttributedString(string: line, attributes: [
                     .paragraphStyle: para,
-                    .font: NSFont.systemFont(ofSize: 9, weight: i == 0 ? .semibold : .regular),
+                    .font: NSFont.systemFont(ofSize: lines.count > 3 ? 8 : 9, weight: i == 0 ? .semibold : .regular),
                     .foregroundColor: i == 0 ? NSColor.white : NSColor(white: 1, alpha: 0.7),
                 ])
                 s.draw(with: NSRect(x: bounds.minX + mascotW + 14, y: ly, width: bounds.width - mascotW - 20, height: lineH),

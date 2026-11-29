@@ -176,6 +176,9 @@ final class StatusModel {
         var modelName = "Claude"
         if let m = obj["model"] as? String { modelName = m }
         if let m = obj["model"] as? [String: Any], let d = m["display_name"] as? String { modelName = d }
+        if let eff = (obj["effort"] as? [String: Any])?["level"] as? String, !eff.isEmpty {
+            modelName += " · " + eff.prefix(1).uppercased() + eff.dropFirst()
+        }
         var lines = [modelName]
         let cw = obj["context_window"] as? [String: Any] ?? [:]
         let ctx = num(["used_percentage"], in: cw)
@@ -197,6 +200,18 @@ final class StatusModel {
             }
         }
         if !limits.isEmpty { lines.append("Límites · " + limits.joined(separator: " · ")) }
+        var sessionName = (obj["session_name"] as? String) ?? ""
+        if sessionName.isEmpty, let ws = obj["workspace"] as? [String: Any],
+           let dir = (ws["project_dir"] as? String) ?? (ws["current_dir"] as? String) {
+            sessionName = (dir as NSString).lastPathComponent
+        }
+        if !sessionName.isEmpty {
+            var s = "Sesión: \(sessionName)"
+            if let ms = num(["total_duration_ms"], in: obj["cost"] as? [String: Any] ?? [:]) {
+                s += " · " + Self.duration(ms / 1000)
+            }
+            lines.append(s)
+        }
         return lines.count > 1 ? lines : nil
     }
     private var lastPoll = 0.0
@@ -625,6 +640,26 @@ if let idx = CommandLine.arguments.firstIndex(of: "--render-screenshots"), idx +
             let name = "\(pet.rawValue)-\(mood.rawValue).png"
             try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
         }
+    }
+    let detailScene = Scene(pet: .claude, mood: .working, t: 1.2, title: "", subtitle: "", details: [
+        "Opus 5.5 · Medium",
+        "Contexto: 188k/200k (94%) · Escrito: 143k tok",
+        "Límites · 5 h: 42% · 7 días: 17%",
+        "Sesión: touchbar-ai-pets · 2h 10m",
+    ])
+    let dimg = NSImage(size: NSSize(width: 2170, height: 60), flipped: true) { r in
+        guard let c = NSGraphicsContext.current?.cgContext else { return false }
+        c.setFillColor(NSColor.black.cgColor)
+        c.fill(r)
+        c.saveGState()
+        c.scaleBy(x: 2, y: 2)
+        MascotRenderer.drawScene(c, bounds: NSRect(x: 0, y: 0, width: 1085, height: 30), scene: detailScene, compact: false)
+        c.restoreGState()
+        return true
+    }
+    if let tiff = dimg.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+       let png = rep.representation(using: .png, properties: [:]) {
+        try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("claude-details.png"))
     }
     print("Capturas generadas en \(dir)")
     exit(0)
