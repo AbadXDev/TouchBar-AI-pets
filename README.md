@@ -13,7 +13,7 @@ Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué 
 | Mascota | IA | Cómo se detecta |
 |---|---|---|
 | 🧁 **Muse** (crema con chispita) | Muse (Meta AI) | Estado real desde `state.json` (ver abajo) |
-| ✳️ **Claude** (arcilla con asterisco) | Claude / Claude Code (Anthropic) | App abierta y, si tienes los hooks de touchbar-claude, estado real de Claude Code |
+| ✳️ **Claude** (arcilla con asterisco) | Claude / Claude Code (Anthropic) | App abierta y, con la integración de Claude Code incluida en este repo, estado real de Claude Code |
 | 🌀 **Codex** (verde con remolino) | ChatGPT / Codex (OpenAI) | App abierta y al frente |
 | 🧊 **Cursor** (cubo gris) | Cursor | App abierta y al frente |
 
@@ -26,7 +26,7 @@ En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en u
 - **Te necesito** — espera tu respuesta o un permiso
 - **¡Listo!** — terminó (con confeti 🎉)
 
-Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (si está el statusline de touchbar-claude) o sus sesiones activas; en Codex y Cursor, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
+Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (con la integración de Claude Code incluida en este repo) o sus sesiones activas; en Codex y Cursor, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
 
 ## Instalación
 
@@ -80,7 +80,7 @@ La mascota de Muse lee `~/Library/Application Support/TouchBarMuse/state.json`:
 
 ---
 
-**English:** Pixel-art AI pets (Muse, Codex, Cursor) living in your MacBook's Touch Bar, showing what each AI is doing — idle, working, needs you, or done. Auto-detects which AI app is in use. Build with `./install.sh`.
+**English:** Pixel-art AI pets (Muse, Claude, Codex, Cursor) living in your MacBook's Touch Bar, showing what each AI is doing — idle, working, needs you, or done. Auto-detects which AI app is in use. Build with `./install.sh`.
 
 ## Créditos
 
