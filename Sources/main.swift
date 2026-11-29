@@ -1,6 +1,10 @@
 import Cocoa
 import QuartzCore
 
+// Localización: sigue el idioma del sistema (es/en), como CutPaste.
+func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+func Lf(_ key: String, _ args: CVarArg...) -> String { String(format: L(key), arguments: args) }
+
 // TouchBar AI Pets — mascotas de IA en la Touch Bar (y en la barra de menú como respaldo).
 // Mascotas: Muse, Codex (ChatGPT) y Cursor. En modo automático detecta qué IA está en uso:
 // - Muse: su estado real viene de ~/Library/Application Support/TouchBarMuse/state.json
@@ -136,10 +140,10 @@ final class StatusModel {
 
     private func moodLabel(_ m: Mood) -> String {
         switch m {
-        case .idle: return "Listo"
-        case .working: return "Trabajando"
-        case .waiting: return "Te necesito"
-        case .done: return "Terminado"
+        case .idle: return L("state.idle")
+        case .working: return L("state.working")
+        case .waiting: return L("state.waiting")
+        case .done: return L("state.doneAlt")
         }
     }
 
@@ -149,17 +153,17 @@ final class StatusModel {
         case .muse:
             let elapsed = since > 0 ? " · \(Self.duration(now - since))" : ""
             return ["Muse",
-                    task.isEmpty ? "Sin tarea en curso" : task,
-                    "Estado: \(moodLabel(museMood()))\(elapsed)"]
+                    task.isEmpty ? L("details.noTask") : task,
+                    Lf("details.state", moodLabel(museMood())) + elapsed]
         case .claude:
             if let lines = claudeStatusLines() { return lines }
             let elapsed = claudeSince > 0 ? " · \(Self.duration(now - claudeSince))" : ""
             return ["Claude",
-                    claudeSessionCount > 0 ? "Sesiones activas: \(claudeSessionCount)" : "App abierta",
-                    claudeTask.isEmpty ? "Estado: \(moodLabel(claudeFileMood))" : "\(claudeTask)\(elapsed)"]
+                    claudeSessionCount > 0 ? Lf("details.sessions", claudeSessionCount) : L("details.appOpen"),
+                    claudeTask.isEmpty ? Lf("details.state", moodLabel(claudeFileMood)) : "\(claudeTask)\(elapsed)"]
         case .codex, .cursor:
             let front = AIDetector.frontmostPet() == pet
-            return [pet.displayName, "App abierta", front ? "Al frente ahora" : "En segundo plano"]
+            return [pet.displayName, L("details.appOpen"), front ? L("details.front") : L("details.background")]
         }
     }
 
@@ -185,28 +189,28 @@ final class StatusModel {
             ?? num(["context_used_percent", "used_percentage", "context_percentage", "context_percent"], in: obj)
         if let used = num(["total_input_tokens"], in: cw), let size = num(["context_window_size"], in: cw), size > 0 {
             let pctTxt = ctx.map { " (\(Int($0.rounded()))%)" } ?? ""
-            lines.append("Contexto: \(Int(used / 1000))k/\(Int(size / 1000))k\(pctTxt)")
+            lines.append(Lf("details.context", Int(used / 1000), Int(size / 1000), pctTxt))
         } else if let ctx {
-            lines.append("Contexto usado: \(Int(ctx.rounded()))%")
+            lines.append(Lf("details.contextUsed", Int(ctx.rounded())))
         }
         if let out = num(["total_output_tokens"], in: cw), out >= 1000, lines.count > 1 {
-            lines[1] += " · Escrito: \(Int(out / 1000))k tok"
+            lines[1] += Lf("details.written", Int(out / 1000))
         }
         var limits: [String] = []
         let rl = obj["rate_limits"] as? [String: Any] ?? obj
-        for (key, label) in [("five_hour", "5 h"), ("seven_day", "7 días")] {
+        for (key, label) in [("five_hour", "5 h"), ("seven_day", L("details.days7"))] {
             if let d = rl[key] as? [String: Any], let v = num(["used_percentage"], in: d) {
                 limits.append("\(label): \(Int(v.rounded()))%")
             }
         }
-        if !limits.isEmpty { lines.append("Límites · " + limits.joined(separator: " · ")) }
+        if !limits.isEmpty { lines.append(Lf("details.limits", limits.joined(separator: " · "))) }
         var sessionName = (obj["session_name"] as? String) ?? ""
         if sessionName.isEmpty, let ws = obj["workspace"] as? [String: Any],
            let dir = (ws["project_dir"] as? String) ?? (ws["current_dir"] as? String) {
             sessionName = (dir as NSString).lastPathComponent
         }
         if !sessionName.isEmpty {
-            var s = "Sesión: \(sessionName)"
+            var s = Lf("details.session", sessionName)
             if let ms = num(["total_duration_ms"], in: obj["cost"] as? [String: Any] ?? [:]) {
                 s += " · " + Self.duration(ms / 1000)
             }
@@ -319,15 +323,15 @@ final class StatusModel {
 
     static func toolLabel(_ tool: String) -> String {
         switch tool {
-        case "": return "Pensando"
-        case "Bash", "BashOutput", "KillShell": return "Ejecutando un comando"
-        case "Edit", "MultiEdit", "Write", "NotebookEdit": return "Editando archivos"
-        case "Read": return "Leyendo archivos"
-        case "Grep", "Glob", "LS": return "Buscando en el código"
-        case "WebFetch", "WebSearch": return "Navegando la web"
-        case "Task", "Agent": return "Ejecutando un subagente"
-        case "TodoWrite": return "Planificando"
-        default: return tool.hasPrefix("mcp__") ? "Usando una herramienta" : tool
+        case "": return L("tool.thinking")
+        case "Bash", "BashOutput", "KillShell": return L("tool.command")
+        case "Edit", "MultiEdit", "Write", "NotebookEdit": return L("tool.edit")
+        case "Read": return L("tool.read")
+        case "Grep", "Glob", "LS": return L("tool.search")
+        case "WebFetch", "WebSearch": return L("tool.web")
+        case "Task", "Agent": return L("tool.agent")
+        case "TodoWrite": return L("tool.plan")
+        default: return tool.hasPrefix("mcp__") ? L("tool.tool") : tool
         }
     }
 
@@ -371,25 +375,25 @@ final class StatusModel {
         }
         switch mood {
         case .idle:
-            return Scene(pet: pet, mood: .idle, t: t, title: "Listo", subtitle: "\(name) · Esperando")
+            return Scene(pet: pet, mood: .idle, t: t, title: L("state.idle"), subtitle: Lf("scene.waiting", name))
         case .waiting:
-            return Scene(pet: pet, mood: .waiting, t: t, title: "Te necesito",
-                         subtitle: task.isEmpty ? "\(name) espera tu respuesta" : "\(name) · \(task)")
+            return Scene(pet: pet, mood: .waiting, t: t, title: L("state.waiting"),
+                         subtitle: task.isEmpty ? Lf("scene.waitingReply", name) : "\(name) · \(task)")
         case .working:
             let dots = String(repeating: ".", count: Int(t * 2.5) % 4)
             if pet == .muse {
-                let base = task.isEmpty ? "Trabajando en tu tarea" : task
+                let base = task.isEmpty ? L("scene.workingTask") : task
                 let elapsed = since > 0 ? " · \(Self.duration(now - since))" : ""
-                return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · \(base)\(elapsed)")
+                return Scene(pet: pet, mood: .working, t: t, title: L("state.working") + dots, subtitle: "\(name) · \(base)\(elapsed)")
             }
             if pet == .claude, !claudeTask.isEmpty {
                 let elapsed = claudeSince > 0 ? " · \(Self.duration(now - claudeSince))" : ""
-                return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · \(claudeTask)\(elapsed)")
+                return Scene(pet: pet, mood: .working, t: t, title: L("state.working") + dots, subtitle: "\(name) · \(claudeTask)\(elapsed)")
             }
-            return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · En uso ahora")
+            return Scene(pet: pet, mood: .working, t: t, title: L("state.working") + dots, subtitle: Lf("scene.inUse", name))
         case .done:
-            return Scene(pet: pet, mood: .done, t: t, title: "¡Listo!",
-                         subtitle: task.isEmpty ? "\(name) · Tarea terminada" : "\(name) · \(task)")
+            return Scene(pet: pet, mood: .done, t: t, title: L("state.done"),
+                         subtitle: task.isEmpty ? Lf("scene.taskDone", name) : "\(name) · \(task)")
         }
     }
 
@@ -463,7 +467,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         get { UserDefaults.standard.object(forKey: "keepShowing") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "keepShowing") }
     }
-    let keepItem = NSMenuItem(title: "Mantener en la Touch Bar", action: nil, keyEquivalent: "")
+    let keepItem = NSMenuItem(title: L("menu.keep"), action: nil, keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ n: Notification) {
         fullView = MascotView(model: model, compact: false)
@@ -540,9 +544,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         statusLine.isEnabled = false
         menu.addItem(statusLine)
         menu.addItem(.separator())
-        let show = menu.addItem(withTitle: "Mostrar en la Touch Bar", action: #selector(showBar), keyEquivalent: "")
+        let show = menu.addItem(withTitle: L("menu.show"), action: #selector(showBar), keyEquivalent: "")
         show.target = self
-        let hide = menu.addItem(withTitle: "Ocultar de la Touch Bar", action: #selector(hideBar), keyEquivalent: "")
+        let hide = menu.addItem(withTitle: L("menu.hide"), action: #selector(hideBar), keyEquivalent: "")
         hide.target = self
         keepItem.action = #selector(toggleKeep(_:))
         keepItem.target = self
@@ -551,7 +555,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         menu.addItem(.separator())
         // Selector de mascota
         let petMenu = NSMenu()
-        let auto = petMenu.addItem(withTitle: "Automática (según la IA en uso)", action: #selector(setPetMode(_:)), keyEquivalent: "")
+        let auto = petMenu.addItem(withTitle: L("menu.auto"), action: #selector(setPetMode(_:)), keyEquivalent: "")
         auto.target = self; auto.representedObject = "auto"
         petModeItems.append(auto)
         for p in Pet.allCases {
@@ -559,13 +563,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
             it.target = self; it.representedObject = p.rawValue
             petModeItems.append(it)
         }
-        let petItem = menu.addItem(withTitle: "Mascota", action: nil, keyEquivalent: "")
+        let petItem = menu.addItem(withTitle: L("menu.pet"), action: nil, keyEquivalent: "")
         menu.setSubmenu(petMenu, for: petItem)
         // Vistas previas por mascota y estado
         let previewMenu = NSMenu()
         for p in Pet.allCases {
             let sub = NSMenu()
-            for (title, m) in [("Listo", Mood.idle), ("Trabajando", .working), ("Te necesito", .waiting), ("Terminado", .done)] {
+            for (title, m) in [(L("state.idle"), Mood.idle), (L("state.working"), .working), (L("state.waiting"), .waiting), (L("state.doneAlt"), .done)] {
                 let it = sub.addItem(withTitle: title, action: #selector(preview(_:)), keyEquivalent: "")
                 it.target = self
                 it.representedObject = "\(p.rawValue)|\(m.rawValue)"
@@ -573,12 +577,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
             let head = previewMenu.addItem(withTitle: p.displayName, action: nil, keyEquivalent: "")
             previewMenu.setSubmenu(sub, for: head)
         }
-        let pv = menu.addItem(withTitle: "Vista previa de animación", action: nil, keyEquivalent: "")
+        let pv = menu.addItem(withTitle: L("menu.preview"), action: nil, keyEquivalent: "")
         menu.setSubmenu(previewMenu, for: pv)
         menu.addItem(.separator())
-        let gh = menu.addItem(withTitle: "Ver en GitHub", action: #selector(openGitHub), keyEquivalent: "")
+        let gh = menu.addItem(withTitle: L("menu.github"), action: #selector(openGitHub), keyEquivalent: "")
         gh.target = self
-        menu.addItem(withTitle: "Salir de TouchBar AI Pets", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: L("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
         refreshPetModeChecks()
     }
@@ -618,6 +622,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         showBar()
         model.startPreview(pet: p, mood: m)
     }
+}
+
+// MARK: - Modo iconos: renderiza opciones de icono (1024×1024) con las 4 mascotas y sale.
+// Uso: TouchBarAIPets --render-icons <carpeta>
+if let idx = CommandLine.arguments.firstIndex(of: "--render-icons"), idx + 1 < CommandLine.arguments.count {
+    let dir = CommandLine.arguments[idx + 1]
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    func iconImage(_ draw: @escaping (CGContext) -> Void) -> NSImage {
+        NSImage(size: NSSize(width: 1024, height: 1024), flipped: true) { r in
+            guard let c = NSGraphicsContext.current?.cgContext else { return false }
+            let path = CGPath(roundedRect: r, cornerWidth: 200, cornerHeight: 200, transform: nil)
+            c.addPath(path)
+            c.setFillColor(NSColor(calibratedRed: 0.11, green: 0.11, blue: 0.12, alpha: 1).cgColor)
+            c.fillPath()
+            draw(c)
+            return true
+        }
+    }
+    func save(_ img: NSImage, _ name: String) {
+        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+           let png = rep.representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+        }
+    }
+    let order: [Pet] = [.codex, .claude, .cursor, .muse]
+    save(iconImage { c in
+        for (i, p) in order.enumerated() {
+            let x: CGFloat = i % 2 == 0 ? 60 : 524
+            let y: CGFloat = i < 2 ? 60 : 524
+            MascotRenderer.drawMascot(c, rect: NSRect(x: x, y: y, width: 440, height: 440), pet: p, mood: .idle, t: 0.6)
+        }
+    }, "icon-grid.png")
+    save(iconImage { c in
+        for (i, p) in order.enumerated() {
+            MascotRenderer.drawMascot(c, rect: NSRect(x: 42 + CGFloat(i) * 240, y: 392, width: 240, height: 240), pet: p, mood: .idle, t: 0.6)
+        }
+    }, "icon-row.png")
+    save(iconImage { c in
+        MascotRenderer.drawMascot(c, rect: NSRect(x: 232, y: 90, width: 560, height: 560), pet: .muse, mood: .idle, t: 0.6)
+        for (i, p) in [Pet.codex, .claude, .cursor].enumerated() {
+            MascotRenderer.drawMascot(c, rect: NSRect(x: 102 + CGFloat(i) * 280, y: 700, width: 240, height: 240), pet: p, mood: .idle, t: 0.6)
+        }
+    }, "icon-muse.png")
+    print("Iconos generados en \(dir)")
+    exit(0)
 }
 
 // MARK: - Modo capturas: renderiza la Touch Bar a PNG (2170×60) y sale.

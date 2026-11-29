@@ -1,6 +1,18 @@
-# TouchBar AI Pets ✨
+<p align="center">
+  🌐 <strong>Español</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <img src="assets/icon.png" width="160" alt="TouchBar AI Pets">
+</p>
+
+<h1 align="center">TouchBar AI Pets ✨</h1>
+
+<p align="center"><strong>By AbadXDev</strong></p>
 
 Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué está haciendo cada IA sin abrir el chat.
+
+<p align="center">🌐 <strong>Bilingüe:</strong> la interfaz sigue automáticamente el idioma de tu Mac — español o inglés. También puedes elegirlo por app en Ajustes del Sistema → General → Idioma y región.</p>
 
 ### Codex
 
@@ -108,8 +120,6 @@ La mascota de Muse lee `~/Library/Application Support/TouchBarMuse/state.json`:
 ```
 
 ---
-
-**English:** Pixel-art AI pets (Muse, Claude, Codex, Cursor) living in your MacBook's Touch Bar, showing what each AI is doing — idle, working, needs you, or done. Auto-detects which AI app is in use. Build with `./install.sh`.
 
 ## Créditos
 
