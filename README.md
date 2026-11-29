@@ -50,11 +50,18 @@ En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en u
 
 Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (con la integración de Claude Code incluida en este repo) o sus sesiones activas; en Codex y Cursor, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
 
-## Instalación
+## Descargar e instalar (recomendado)
+
+Descarga el instalador desde [Releases](https://github.com/AbadXDev/TouchBar-AI-pets/releases/latest) (`TouchBar-AI-Pets-<versión>.pkg`), ábrelo y sigue los pasos: instala la app en Aplicaciones, deja el arranque automático y la abre. Si tu Mac no tiene Touch Bar, el instalador te lo dice y no instala nada.
+
+> El instalador no está notarizado por Apple, así que la primera vez macOS puede bloquearlo: haz clic derecho sobre el `.pkg` → **Abrir**, o ve a Ajustes del Sistema → Privacidad y seguridad → **Abrir de todos modos**.
+
+## Instalación desde el código
 
 ```bash
 ./install.sh          # compila, instala el arranque automático y la abre
 ./install.sh --uninstall
+./build-pkg.sh        # genera el instalador .pkg
 ```
 
 Requiere un MacBook Pro con Touch Bar (ver la lista de compatibles abajo) y las herramientas de línea de comandos de Xcode (`swiftc`). Si tu Mac no tiene Touch Bar, el instalador te lo dice y no instala nada: sin Touch Bar, esta app no tiene gracia.

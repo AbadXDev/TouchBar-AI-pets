@@ -1,0 +1,33 @@
+#!/bin/bash
+# Deja el arranque automático para el usuario de la consola y abre la app.
+USER_NAME="$(stat -f %Su /dev/console)"
+[ -z "$USER_NAME" ] && exit 0
+USER_HOME="$(dscl . -read "/Users/$USER_NAME" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+[ -z "$USER_HOME" ] && USER_HOME="/Users/$USER_NAME"
+LABEL="dev.abadx.touchbaraipets"
+PLIST="$USER_HOME/Library/LaunchAgents/$LABEL.plist"
+mkdir -p "$USER_HOME/Library/LaunchAgents" "$USER_HOME/Library/Application Support/TouchBarMuse"
+cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+\t<key>Label</key>
+\t<string>$LABEL</string>
+\t<key>ProgramArguments</key>
+\t<array>
+\t\t<string>/Applications/TouchBar AI Pets.app/Contents/MacOS/TouchBarAIPets</string>
+\t</array>
+\t<key>RunAtLoad</key>
+\t<true/>
+\t<key>ProcessType</key>
+\t<string>Interactive</string>
+</dict>
+</plist>
+EOF
+chown "$USER_NAME" "$PLIST" 2>/dev/null || true
+UID_NUM="$(id -u "$USER_NAME")"
+sudo -u "$USER_NAME" launchctl bootout "gui/$UID_NUM/$LABEL" 2>/dev/null || true
+sudo -u "$USER_NAME" launchctl bootstrap "gui/$UID_NUM" "$PLIST" 2>/dev/null || true
+sudo -u "$USER_NAME" open "/Applications/TouchBar AI Pets.app" 2>/dev/null || true
+exit 0
