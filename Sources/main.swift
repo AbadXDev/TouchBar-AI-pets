@@ -177,12 +177,22 @@ final class StatusModel {
         if let m = obj["model"] as? String { modelName = m }
         if let m = obj["model"] as? [String: Any], let d = m["display_name"] as? String { modelName = d }
         var lines = [modelName]
-        let ctx = num(["context_used_percent", "used_percentage", "context_percentage", "context_percent"], in: obj)
-            ?? (obj["context_window"] as? [String: Any]).flatMap { num(["used_percentage"], in: $0) }
-        if let ctx { lines.append("Contexto usado: \(Int(ctx.rounded()))%") }
+        let cw = obj["context_window"] as? [String: Any] ?? [:]
+        let ctx = num(["used_percentage"], in: cw)
+            ?? num(["context_used_percent", "used_percentage", "context_percentage", "context_percent"], in: obj)
+        if let used = num(["total_input_tokens"], in: cw), let size = num(["context_window_size"], in: cw), size > 0 {
+            let pctTxt = ctx.map { " (\(Int($0.rounded()))%)" } ?? ""
+            lines.append("Contexto: \(Int(used / 1000))k/\(Int(size / 1000))k\(pctTxt)")
+        } else if let ctx {
+            lines.append("Contexto usado: \(Int(ctx.rounded()))%")
+        }
+        if let out = num(["total_output_tokens"], in: cw), out >= 1000, lines.count > 1 {
+            lines[1] += " · Escrito: \(Int(out / 1000))k tok"
+        }
         var limits: [String] = []
+        let rl = obj["rate_limits"] as? [String: Any] ?? obj
         for (key, label) in [("five_hour", "5 h"), ("seven_day", "7 días")] {
-            if let d = obj[key] as? [String: Any], let v = num(["used_percentage"], in: d) {
+            if let d = rl[key] as? [String: Any], let v = num(["used_percentage"], in: d) {
                 limits.append("\(label): \(Int(v.rounded()))%")
             }
         }

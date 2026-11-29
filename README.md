@@ -52,6 +52,17 @@ La Touch Bar solo existió en estos MacBook Pro (ningún MacBook Air la tuvo):
 
 Ojo: el MacBook Pro 13" de 2 puertos de 2016 y 2017 **no** tiene Touch Bar (trae teclas de función), y ningún modelo de 2021 en adelante la trae, salvo el 13" con M2 de 2022, que fue el último. La app es universal (Intel + Apple Silicon) y pide macOS 11 o superior, así que corre en todos los de la tabla.
 
+## Integración con Claude Code (detalles reales)
+
+La mascota de Claude muestra el estado real de **Claude Code** (modelo, contexto usado, tokens escritos y límites de uso) si instalas la integración incluida en `claude-code/`:
+
+```bash
+python3 claude-code/install-claude-code-integration.py            # instala statusline + hooks
+python3 claude-code/install-claude-code-integration.py --uninstall
+```
+
+Fusiona en `~/.claude/settings.json` (con respaldo) un statusline que guarda los datos en `~/.claude/claudebar/status.json` y hooks que registran cada sesión en `~/.claude/claudebar/sessions/`. La app lee esos archivos: en modo Automática, Claude Code manda cuando está trabajando o esperando permiso, y al mantener presionada su mascota ves el modelo, el contexto y los límites. Requiere Claude Code instalado (`curl -fsSL https://claude.ai/install.sh | bash`) y haber iniciado sesión con tu cuenta.
+
 ## Estado de Muse
 
 La mascota de Muse lee `~/Library/Application Support/TouchBarMuse/state.json`:
