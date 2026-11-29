@@ -26,7 +26,7 @@ En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en u
 - **Te necesito** — espera tu respuesta o un permiso
 - **¡Listo!** — terminó (con confeti 🎉)
 
-Tocar la mascota en la Touch Bar trae al frente la app de esa IA.
+Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (si está el statusline de touchbar-claude) o sus sesiones activas; en Codex y Cursor, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
 
 ## Instalación
 

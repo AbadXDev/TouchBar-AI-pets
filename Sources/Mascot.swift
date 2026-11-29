@@ -25,6 +25,7 @@ struct Scene {
     var t: Double          // segundos desde que empezó este estado
     var title: String
     var subtitle: String
+    var details: [String] = []   // vista al mantener presionado: líneas de detalle
 }
 
 private func rgb(_ v: UInt32) -> CGColor {
@@ -293,6 +294,25 @@ enum MascotRenderer {
         }
         let mascotW: CGFloat = 62
         drawMascot(c, rect: CGRect(x: bounds.minX + 4, y: bounds.minY, width: mascotW, height: bounds.height), pet: scene.pet, mood: scene.mood, t: scene.t)
+        if !scene.details.isEmpty {
+            // Vista de detalles (mantener presionado): hasta 3 líneas pequeñas.
+            let para = NSMutableParagraphStyle()
+            para.lineBreakMode = .byTruncatingTail
+            let lines = Array(scene.details.prefix(3))
+            let lineH: CGFloat = 10
+            var ly = bounds.midY - (lineH * CGFloat(lines.count)) / 2
+            for (i, line) in lines.enumerated() {
+                let s = NSAttributedString(string: line, attributes: [
+                    .paragraphStyle: para,
+                    .font: NSFont.systemFont(ofSize: 9, weight: i == 0 ? .semibold : .regular),
+                    .foregroundColor: i == 0 ? NSColor.white : NSColor(white: 1, alpha: 0.7),
+                ])
+                s.draw(with: NSRect(x: bounds.minX + mascotW + 14, y: ly, width: bounds.width - mascotW - 20, height: lineH),
+                       options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+                ly += lineH
+            }
+            return
+        }
         let title = NSAttributedString(string: scene.title, attributes: [
             .font: NSFont.systemFont(ofSize: 14, weight: .semibold),
             .foregroundColor: NSColor.white,

@@ -97,6 +97,70 @@ final class StatusModel {
     private var claudeFileMood: Mood = .idle
     private var claudeTask: String = ""
     private var claudeSince: Double = 0
+    private var claudeSessionCount: Int = 0
+    private var detailsUntil: Double = 0
+
+    /// Mantener presionada la mascota: muestra/oculta la vista de detalles (8 s).
+    func toggleDetails() {
+        let now = Date().timeIntervalSince1970
+        detailsUntil = now < detailsUntil ? 0 : now + 8
+    }
+
+    private func moodLabel(_ m: Mood) -> String {
+        switch m {
+        case .idle: return "Listo"
+        case .working: return "Trabajando"
+        case .waiting: return "Te necesito"
+        case .done: return "Terminado"
+        }
+    }
+
+    private func detailsLines() -> [String] {
+        let now = Date().timeIntervalSince1970
+        switch pet {
+        case .muse:
+            let elapsed = since > 0 ? " · \(Self.duration(now - since))" : ""
+            return ["Muse",
+                    task.isEmpty ? "Sin tarea en curso" : task,
+                    "Estado: \(moodLabel(museMood()))\(elapsed)"]
+        case .claude:
+            if let lines = claudeStatusLines() { return lines }
+            let elapsed = claudeSince > 0 ? " · \(Self.duration(now - claudeSince))" : ""
+            return ["Claude",
+                    claudeSessionCount > 0 ? "Sesiones activas: \(claudeSessionCount)" : "App abierta",
+                    claudeTask.isEmpty ? "Estado: \(moodLabel(claudeFileMood))" : "\(claudeTask)\(elapsed)"]
+        case .codex, .cursor:
+            let front = AIDetector.frontmostPet() == pet
+            return [pet.displayName, "App abierta", front ? "Al frente ahora" : "En segundo plano"]
+        }
+    }
+
+    /// Si existe el statusline de touchbar-claude, muestra modelo, contexto y límites.
+    private func claudeStatusLines() -> [String]? {
+        let url = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".claude/claudebar/status.json")
+        guard let data = try? Data(contentsOf: url),
+              let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        func num(_ keys: [String], in dict: [String: Any]) -> Double? {
+            for k in keys { if let v = (dict[k] as? NSNumber)?.doubleValue { return v } }
+            return nil
+        }
+        var modelName = "Claude"
+        if let m = obj["model"] as? String { modelName = m }
+        if let m = obj["model"] as? [String: Any], let d = m["display_name"] as? String { modelName = d }
+        var lines = [modelName]
+        let ctx = num(["context_used_percent", "used_percentage", "context_percentage", "context_percent"], in: obj)
+            ?? (obj["context_window"] as? [String: Any]).flatMap { num(["used_percentage"], in: $0) }
+        if let ctx { lines.append("Contexto usado: \(Int(ctx.rounded()))%") }
+        var limits: [String] = []
+        for (key, label) in [("five_hour", "5 h"), ("seven_day", "7 días")] {
+            if let d = obj[key] as? [String: Any], let v = num(["used_percentage"], in: d) {
+                limits.append("\(label): \(Int(v.rounded()))%")
+            }
+        }
+        if !limits.isEmpty { lines.append("Límites · " + limits.joined(separator: " · ")) }
+        return lines.count > 1 ? lines : nil
+    }
     private var lastPoll = 0.0
     private var lastFileStamp: Double = -1
     private var preview: (pet: Pet, mood: Mood, until: Double)?
@@ -173,11 +237,13 @@ final class StatusModel {
         }
         let now = Date().timeIntervalSince1970
         var best: (mood: Mood, updated: Double, tool: String, since: Double)?
+        var count = 0
         for f in files where !f.hasPrefix(".") {
             guard let s = try? String(contentsOf: dir.appendingPathComponent(f), encoding: .utf8) else { continue }
             let parts = s.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ", maxSplits: 4).map(String.init)
             guard parts.count >= 4, let since = Double(parts[1]), let updated = Double(parts[3]) else { continue }
             if now - updated > 12 * 3600 { continue }
+            count += 1
             var m: Mood = .idle
             switch parts[0] {
             case "waiting": m = .waiting
@@ -188,6 +254,7 @@ final class StatusModel {
             let tool = parts.count > 4 ? parts[4] : ""
             if best == nil || updated > best!.updated { best = (m, updated, tool, since) }
         }
+        claudeSessionCount = count
         if let b = best {
             claudeFileMood = b.mood
             claudeSince = b.since
@@ -246,6 +313,9 @@ final class StatusModel {
         let t = CACurrentMediaTime() - animStart
         let now = Date().timeIntervalSince1970
         let name = pet.displayName
+        if now < detailsUntil {
+            return Scene(pet: pet, mood: mood, t: t, title: "", subtitle: "", details: detailsLines())
+        }
         switch mood {
         case .idle:
             return Scene(pet: pet, mood: .idle, t: t, title: "Listo", subtitle: "\(name) · Esperando")
@@ -293,6 +363,17 @@ final class MascotView: NSView {
         let tap = NSClickGestureRecognizer(target: self, action: #selector(tapped))
         tap.allowedTouchTypes = .direct
         addGestureRecognizer(tap)
+        let press = NSPressGestureRecognizer(target: self, action: #selector(held))
+        press.minimumPressDuration = 0.45
+        press.allowedTouchTypes = .direct
+        addGestureRecognizer(press)
+    }
+    var onHold: (() -> Void)?
+    private var lastHoldAt: Double = 0
+    @objc private func held(_ g: NSPressGestureRecognizer) {
+        guard g.state == .began else { return }
+        lastHoldAt = Date().timeIntervalSince1970
+        onHold?()
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -300,7 +381,10 @@ final class MascotView: NSView {
     override var isFlipped: Bool { true }
     override var intrinsicContentSize: NSSize { NSSize(width: compact ? 46 : Self.fullWidth, height: 30) }
 
-    @objc private func tapped() { onTap?() }
+    @objc private func tapped() {
+        if Date().timeIntervalSince1970 - lastHoldAt < 0.8 { return }  // fue mantener presionado, no un toque
+        onTap?()
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let c = NSGraphicsContext.current?.cgContext else { return }
@@ -335,6 +419,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         trayView.widthAnchor.constraint(equalToConstant: 46).isActive = true
         trayView.onTap = { [weak self] in self?.showBar() }
         fullView.onTap = { [weak self] in if let self { AIDetector.activate(self.model.pet) } }
+        fullView.onHold = { [weak self] in self?.model.toggleDetails() }
 
         bar = NSTouchBar()
         bar.delegate = self
