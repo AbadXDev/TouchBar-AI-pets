@@ -8,10 +8,11 @@ import QuartzCore
 enum Mood: String { case idle, working, waiting, done }
 
 enum Pet: String, CaseIterable {
-    case muse, codex, cursor
+    case muse, claude, codex, cursor
     var displayName: String {
         switch self {
         case .muse: return "Muse"
+        case .claude: return "Claude"
         case .codex: return "Codex"
         case .cursor: return "Cursor"
         }
@@ -43,6 +44,8 @@ private func palette(for pet: Pet) -> Palette {
     switch pet {
     case .muse:
         return Palette(body: rgb(0xFFF1DC), shade: rgb(0xF3D9B8), eye: rgb(0x33241A), accent: rgb(0xF2994A), cheek: rgb(0xF6B8A0))
+    case .claude:
+        return Palette(body: rgb(0xD97757), shade: rgb(0xB85C3E), eye: rgb(0x2A1B16), accent: rgb(0xFFF1DC), cheek: rgb(0xE8A184))
     case .codex:
         return Palette(body: rgb(0x1FA37F), shade: rgb(0x177A5F), eye: rgb(0xFFFFFF), accent: rgb(0xFFFFFF), cheek: rgb(0x5FC9A7))
     case .cursor:
@@ -160,6 +163,8 @@ enum MascotRenderer {
         case .muse:
             let sparkScale = 1 + 0.25 * CGFloat(sin(t * (mood == .working ? 9 : 3)))
             drawSpark(c, center: CGPoint(x: bodyX + bodyW + 0.6 * u, y: bodyY - 0.4 * u), size: 2.6 * u * sparkScale, pal: pal)
+        case .claude:
+            drawAsterisk(c, center: CGPoint(x: cx, y: bodyY + 0.7 * u), radius: 1.6 * u, t: t, pal: pal)
         case .codex:
             drawSwirl(c, center: CGPoint(x: cx, y: bodyY + 0.9 * u), radius: 1.5 * u, t: t, pal: pal)
         case .cursor:
@@ -214,6 +219,21 @@ enum MascotRenderer {
         c.fill(CGRect(x: center.x - size / 2, y: center.y - w / 2, width: size, height: w))
         c.setFillColor(C.sparkGold)
         c.fill(CGRect(x: center.x - w / 2, y: center.y - w / 2, width: w, height: w))
+    }
+
+    /// Asterisco de Claude: seis rayos que giran despacio.
+    private static func drawAsterisk(_ c: CGContext, center: CGPoint, radius: CGFloat, t: Double, pal: Palette) {
+        c.setStrokeColor(pal.accent)
+        c.setLineWidth(radius * 0.34)
+        c.setLineCap(.round)
+        let base = CGFloat(t * 0.7)
+        for i in 0..<6 {
+            let a = base + CGFloat(i) * (.pi / 3)
+            c.beginPath()
+            c.move(to: CGPoint(x: center.x - cos(a) * radius, y: center.y - sin(a) * radius))
+            c.addLine(to: CGPoint(x: center.x + cos(a) * radius, y: center.y + sin(a) * radius))
+            c.strokePath()
+        }
     }
 
     /// Remolino de Codex: tres arcos que giran despacio.

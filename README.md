@@ -2,18 +2,22 @@
 
 Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué está haciendo cada IA sin abrir el chat.
 
-![Trabajando](assets/touchbar-trabajando.jpg)
-![Listo](assets/touchbar-listo.jpg)
+![Muse trabajando](assets/muse-working.png)
+![Claude trabajando](assets/claude-working.png)
+![Codex trabajando](assets/codex-working.png)
+![Cursor trabajando](assets/cursor-working.png)
+![Tarea terminada](assets/muse-done.png)
 
 ## Las mascotas
 
 | Mascota | IA | Cómo se detecta |
 |---|---|---|
 | 🧁 **Muse** (crema con chispita) | Muse (Meta AI) | Estado real desde `state.json` (ver abajo) |
+| ✳️ **Claude** (arcilla con asterisco) | Claude / Claude Code (Anthropic) | App abierta y, si tienes los hooks de touchbar-claude, estado real de Claude Code |
 | 🌀 **Codex** (verde con remolino) | ChatGPT / Codex (OpenAI) | App abierta y al frente |
 | 🧊 **Cursor** (cubo gris) | Cursor | App abierta y al frente |
 
-En modo **Automática** la Touch Bar muestra la mascota de la IA que está en uso: Muse manda cuando está trabajando, esperando o recién terminó; si no, aparece la IA que tengas al frente. También puedes fijar una mascota desde el menú de la barra de menú.
+En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en uso: la IA que uses manda cuando está trabajando, esperando o cuando recién terminó; si no, aparece la IA que tengas al frente. También puedes fijar una mascota desde el menú de la barra de menú.
 
 ## Estados
 
@@ -31,7 +35,22 @@ Tocar la mascota en la Touch Bar trae al frente la app de esa IA.
 ./install.sh --uninstall
 ```
 
-Requiere un MacBook Pro con Touch Bar (13" con M1/M2) y las herramientas de línea de comandos de Xcode (`swiftc`). Sin Touch Bar, la mascota vive en la barra de menú.
+Requiere un MacBook Pro con Touch Bar y las herramientas de línea de comandos de Xcode (`swiftc`). Sin Touch Bar, la mascota vive en la barra de menú.
+
+## Mac compatibles (todos los que tienen Touch Bar)
+
+La Touch Bar solo existió en estos MacBook Pro (ningún MacBook Air la tuvo):
+
+| Modelo | Años | Chip |
+|---|---|---|
+| MacBook Pro 13" (4 puertos Thunderbolt 3) | 2016–2020 | Intel |
+| MacBook Pro 13" (2 puertos Thunderbolt 3) | 2019–2020 | Intel |
+| MacBook Pro 15" | 2016–2019 | Intel |
+| MacBook Pro 16" | 2019 | Intel |
+| MacBook Pro 13" | 2020 | Apple M1 |
+| MacBook Pro 13" | 2022 | Apple M2 |
+
+Ojo: el MacBook Pro 13" de 2 puertos de 2016 y 2017 **no** tiene Touch Bar (trae teclas de función), y ningún modelo de 2021 en adelante la trae, salvo el 13" con M2 de 2022, que fue el último. La app es universal (Intel + Apple Silicon) y pide macOS 11 o superior, así que corre en todos los de la tabla.
 
 ## Estado de Muse
 

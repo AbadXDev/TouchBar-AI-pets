@@ -54,6 +54,7 @@ enum AIDetector {
         let name = (app.localizedName ?? "").lowercased()
         if bundle == "com.openai.chat" || bundle.contains("openai") || name.contains("chatgpt") || name.contains("codex") { return .codex }
         if bundle.contains("todesktop") || name == "cursor" { return .cursor }
+        if bundle.contains("anthropic") || name.contains("claude") { return .claude }
         if name.contains("muse") { return .muse }
         return nil
     }
@@ -93,6 +94,9 @@ final class StatusModel {
     private(set) var animStart = CACurrentMediaTime()
     private var since: Double = 0
     private var fileMood: Mood = .idle
+    private var claudeFileMood: Mood = .idle
+    private var claudeTask: String = ""
+    private var claudeSince: Double = 0
     private var lastPoll = 0.0
     private var lastFileStamp: Double = -1
     private var preview: (pet: Pet, mood: Mood, until: Double)?
@@ -110,6 +114,7 @@ final class StatusModel {
         guard now - lastPoll >= 0.4 else { return }
         lastPoll = now
         readStateFile()
+        readClaudeSessions()
         if let fp = AIDetector.frontmostPet() { lastFrontmostPet = fp }
         var (p, m) = compute()
         if let pv = preview {
@@ -127,21 +132,83 @@ final class StatusModel {
         }
     }
 
-    private func compute() -> (Pet, Mood) {
-        let mm = museMood()
-        if petMode != "auto", let fixed = Pet(rawValue: petMode) {
-            return (fixed, fixed == .muse ? mm : heuristicMood(for: fixed))
+    private func realMood(for pet: Pet) -> Mood {
+        switch pet {
+        case .muse: return museMood()
+        case .claude: return claudeFileMood
+        default: return heuristicMood(for: pet)
         }
-        // Automático: Muse manda cuando está trabajando, esperando o recién terminó.
-        if mm != .idle { return (.muse, mm) }
+    }
+
+    private func compute() -> (Pet, Mood) {
+        if petMode != "auto", let fixed = Pet(rawValue: petMode) {
+            return (fixed, realMood(for: fixed))
+        }
+        // Automático: la IA que esté esperando o trabajando manda (Muse y Claude tienen estado real).
+        let mm = museMood(), cm = claudeFileMood
+        if mm == .waiting { return (.muse, mm) }
+        if cm == .waiting { return (.claude, cm) }
+        if mm == .working { return (.muse, mm) }
+        if cm == .working { return (.claude, cm) }
+        if mm == .done { return (.muse, mm) }
+        if cm == .done { return (.claude, cm) }
         if let fp = AIDetector.frontmostPet() {
-            return (fp, fp == .muse ? mm : .working)
+            return (fp, realMood(for: fp) == .idle && fp != .muse && fp != .claude ? .working : realMood(for: fp))
         }
         let running = AIDetector.runningPets()
         if let last = lastFrontmostPet, running.contains(last) {
-            return (last, last == .muse ? mm : .idle)
+            return (last, realMood(for: last))
         }
         return (.muse, mm)
+    }
+
+    /// Lee las sesiones de Claude Code que escriben los hooks de touchbar-claude
+    /// (~/.claude/claudebar/sessions), si están instalados. Formato por archivo:
+    /// "estado desde inicioTrabajo actualizado herramienta".
+    private func readClaudeSessions() {
+        let dir = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".claude/claudebar/sessions")
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else {
+            claudeFileMood = .idle; claudeTask = ""; return
+        }
+        let now = Date().timeIntervalSince1970
+        var best: (mood: Mood, updated: Double, tool: String, since: Double)?
+        for f in files where !f.hasPrefix(".") {
+            guard let s = try? String(contentsOf: dir.appendingPathComponent(f), encoding: .utf8) else { continue }
+            let parts = s.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: " ", maxSplits: 4).map(String.init)
+            guard parts.count >= 4, let since = Double(parts[1]), let updated = Double(parts[3]) else { continue }
+            if now - updated > 12 * 3600 { continue }
+            var m: Mood = .idle
+            switch parts[0] {
+            case "waiting": m = .waiting
+            case "working": m = now - updated < 20 * 60 ? .working : .idle
+            case "done": m = now - since < 60 ? .done : .idle
+            default: m = .idle
+            }
+            let tool = parts.count > 4 ? parts[4] : ""
+            if best == nil || updated > best!.updated { best = (m, updated, tool, since) }
+        }
+        if let b = best {
+            claudeFileMood = b.mood
+            claudeSince = b.since
+            claudeTask = Self.toolLabel(b.tool)
+        } else {
+            claudeFileMood = .idle; claudeTask = ""
+        }
+    }
+
+    static func toolLabel(_ tool: String) -> String {
+        switch tool {
+        case "": return "Pensando"
+        case "Bash", "BashOutput", "KillShell": return "Ejecutando un comando"
+        case "Edit", "MultiEdit", "Write", "NotebookEdit": return "Editando archivos"
+        case "Read": return "Leyendo archivos"
+        case "Grep", "Glob", "LS": return "Buscando en el código"
+        case "WebFetch", "WebSearch": return "Navegando la web"
+        case "Task", "Agent": return "Ejecutando un subagente"
+        case "TodoWrite": return "Planificando"
+        default: return tool.hasPrefix("mcp__") ? "Usando una herramienta" : tool
+        }
     }
 
     private func heuristicMood(for pet: Pet) -> Mood {
@@ -191,6 +258,10 @@ final class StatusModel {
                 let base = task.isEmpty ? "Trabajando en tu tarea" : task
                 let elapsed = since > 0 ? " · \(Self.duration(now - since))" : ""
                 return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · \(base)\(elapsed)")
+            }
+            if pet == .claude, !claudeTask.isEmpty {
+                let elapsed = claudeSince > 0 ? " · \(Self.duration(now - claudeSince))" : ""
+                return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · \(claudeTask)\(elapsed)")
             }
             return Scene(pet: pet, mood: .working, t: t, title: "Trabajando" + dots, subtitle: "\(name) · En uso ahora")
         case .done:
@@ -397,6 +468,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         showBar()
         model.startPreview(pet: p, mood: m)
     }
+}
+
+// MARK: - Modo capturas: renderiza la Touch Bar a PNG (2170×60) y sale.
+// Uso: TouchBarAIPets --render-screenshots <carpeta>
+if let idx = CommandLine.arguments.firstIndex(of: "--render-screenshots"), idx + 1 < CommandLine.arguments.count {
+    let dir = CommandLine.arguments[idx + 1]
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    let scenes: [(Pet, Mood, String, String)] = [
+        (.muse, .idle, "Listo", "Muse · Esperando"),
+        (.muse, .working, "Trabajando...", "Muse · Compilando el proyecto · 23s"),
+        (.muse, .waiting, "Te necesito", "Muse · Espera tu respuesta"),
+        (.muse, .done, "¡Listo!", "Muse · Tarea terminada"),
+        (.claude, .working, "Trabajando...", "Claude · Editando archivos · 1m 12s"),
+        (.claude, .done, "¡Listo!", "Claude · Tarea terminada"),
+        (.codex, .working, "Trabajando...", "Codex · En uso ahora"),
+        (.cursor, .working, "Trabajando...", "Cursor · En uso ahora"),
+    ]
+    for (pet, mood, title, subtitle) in scenes {
+        let scene = Scene(pet: pet, mood: mood, t: 1.2, title: title, subtitle: subtitle)
+        let img = NSImage(size: NSSize(width: 2170, height: 60), flipped: true) { r in
+            guard let c = NSGraphicsContext.current?.cgContext else { return false }
+            c.setFillColor(NSColor.black.cgColor)
+            c.fill(r)
+            c.saveGState()
+            c.scaleBy(x: 2, y: 2)
+            MascotRenderer.drawScene(c, bounds: NSRect(x: 0, y: 0, width: 1085, height: 30), scene: scene, compact: false)
+            c.restoreGState()
+            return true
+        }
+        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+           let png = rep.representation(using: .png, properties: [:]) {
+            let name = "\(pet.rawValue)-\(mood.rawValue).png"
+            try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+        }
+    }
+    print("Capturas generadas en \(dir)")
+    exit(0)
 }
 
 let app = NSApplication.shared

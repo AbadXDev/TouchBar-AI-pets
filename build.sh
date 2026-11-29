@@ -13,6 +13,9 @@ for sz in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
-swiftc -O -o "$APP/Contents/MacOS/TouchBarAIPets" Sources/main.swift Sources/Mascot.swift
+swiftc -O -target arm64-apple-macos11.0 -o /tmp/tbap-arm64 Sources/main.swift Sources/Mascot.swift
+swiftc -O -target x86_64-apple-macos11.0 -o /tmp/tbap-x86_64 Sources/main.swift Sources/Mascot.swift
+lipo -create /tmp/tbap-arm64 /tmp/tbap-x86_64 -output "$APP/Contents/MacOS/TouchBarAIPets"
+rm -f /tmp/tbap-arm64 /tmp/tbap-x86_64
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 echo "Listo: $APP"
