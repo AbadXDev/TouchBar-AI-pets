@@ -61,7 +61,7 @@ enum AIDetector {
 
     static func runningPets() -> Set<Pet> {
         var out: Set<Pet> = []
-        for app in NSWorkspace.shared.runningApplications {
+        for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
             if let p = pet(for: app) { out.insert(p) }
         }
         return out
@@ -72,10 +72,38 @@ enum AIDetector {
         return pet(for: app)
     }
 
+    /// Bundle IDs principales de cada IA (para no activar procesos ayudantes).
+    static func mainBundleIDs(for pet: Pet) -> [String] {
+        switch pet {
+        case .codex: return ["com.openai.codex", "com.openai.chat"]
+        case .claude: return ["com.anthropic.claudefordesktop"]
+        case .cursor: return ["com.todesktop.230313mzl4w4u92"]
+        case .muse: return []
+        }
+    }
+
     static func activate(_ pet: Pet) {
-        for app in NSWorkspace.shared.runningApplications where self.pet(for: app) == pet {
+        // Solo apps «normales» (con ventana): los ayudantes de ChatGPT/Claude
+        // también coinciden por nombre, pero activarlos no trae nada al frente.
+        let candidates = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && self.pet(for: $0) == pet
+        }
+        let mains = mainBundleIDs(for: pet)
+        let sorted = candidates.sorted { a, b in
+            let am = mains.contains((a.bundleIdentifier ?? "").lowercased())
+            let bm = mains.contains((b.bundleIdentifier ?? "").lowercased())
+            return am && !bm
+        }
+        if let app = sorted.first {
             app.activate(options: [.activateAllWindows])
             return
+        }
+        // No está abierta: lanzarla por su bundle ID.
+        for id in mains {
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+                return
+            }
         }
     }
 }
