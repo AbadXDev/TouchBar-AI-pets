@@ -533,14 +533,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         refreshMenuIcon()
         let menu = NSMenu()
         menu.delegate = self
-        statusLine.isEnabled = false
-        menu.addItem(statusLine)
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let info = NSMenuItem(title: "TouchBar AI Pets v\(ver) · @AbadXDev", action: nil, keyEquivalent: "")
         info.isEnabled = false
         menu.addItem(info)
-        let gh = menu.addItem(withTitle: "Ver en GitHub", action: #selector(openGitHub), keyEquivalent: "")
-        gh.target = self
+        statusLine.isEnabled = false
+        menu.addItem(statusLine)
         menu.addItem(.separator())
         let show = menu.addItem(withTitle: "Mostrar en la Touch Bar", action: #selector(showBar), keyEquivalent: "")
         show.target = self
@@ -578,6 +576,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         let pv = menu.addItem(withTitle: "Vista previa de animación", action: nil, keyEquivalent: "")
         menu.setSubmenu(previewMenu, for: pv)
         menu.addItem(.separator())
+        let gh = menu.addItem(withTitle: "Ver en GitHub", action: #selector(openGitHub), keyEquivalent: "")
+        gh.target = self
         menu.addItem(withTitle: "Salir de TouchBar AI Pets", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
         refreshPetModeChecks()
