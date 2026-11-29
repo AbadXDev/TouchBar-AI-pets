@@ -15,6 +15,17 @@ if [ "$1" = "--uninstall" ]; then
   exit 0
 fi
 
+MODEL="$(sysctl -n hw.model 2>/dev/null)"
+case "$MODEL" in
+  MacBookPro13,2|MacBookPro13,3|MacBookPro14,2|MacBookPro14,3|MacBookPro15,1|MacBookPro15,2|MacBookPro15,4|MacBookPro16,1|MacBookPro16,2|MacBookPro16,3|MacBookPro16,4|MacBookPro17,1|Mac14,7)
+    ;;
+  *)
+    echo "Tu Mac ($MODEL) no está soportada porque no tiene Touch Bar."
+    echo "Sin Touch Bar, esta app no tiene gracia. No se instaló nada."
+    exit 1
+    ;;
+esac
+
 ./build.sh
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Application Support/TouchBarMuse"
 cat > "$PLIST" <<EOF

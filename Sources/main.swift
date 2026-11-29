@@ -661,6 +661,33 @@ if let idx = CommandLine.arguments.firstIndex(of: "--render-screenshots"), idx +
        let png = rep.representation(using: .png, properties: [:]) {
         try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("claude-details.png"))
     }
+    let extraScenes: [(Pet, Mood, String, String, String)] = [
+        (.claude, .idle, "Listo", "Claude · En espera", "claude-idle"),
+        (.claude, .waiting, "Te necesito", "Claude · Te necesita", "claude-waiting"),
+        (.codex, .idle, "Listo", "Codex · En espera", "codex-idle"),
+        (.codex, .waiting, "Te necesito", "Codex · Te necesita", "codex-waiting"),
+        (.codex, .done, "¡Listo!", "Codex · Tarea terminada", "codex-done"),
+        (.cursor, .idle, "Listo", "Cursor · En espera", "cursor-idle"),
+        (.cursor, .waiting, "Te necesito", "Cursor · Te necesita", "cursor-waiting"),
+        (.cursor, .done, "¡Listo!", "Cursor · Tarea terminada", "cursor-done"),
+    ]
+    for (pet, mood, title, subtitle, name) in extraScenes {
+        let sc = Scene(pet: pet, mood: mood, t: 1.2, title: title, subtitle: subtitle, details: [])
+        let im = NSImage(size: NSSize(width: 2170, height: 60), flipped: true) { r in
+            guard let c = NSGraphicsContext.current?.cgContext else { return false }
+            c.setFillColor(NSColor.black.cgColor)
+            c.fill(r)
+            c.saveGState()
+            c.scaleBy(x: 2, y: 2)
+            MascotRenderer.drawScene(c, bounds: NSRect(x: 0, y: 0, width: 1085, height: 30), scene: sc, compact: false)
+            c.restoreGState()
+            return true
+        }
+        if let tiff = im.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+           let png = rep.representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name + ".png"))
+        }
+    }
     print("Capturas generadas en \(dir)")
     exit(0)
 }

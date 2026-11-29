@@ -2,11 +2,33 @@
 
 Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué está haciendo cada IA sin abrir el chat.
 
-![Muse trabajando](assets/muse-working.png)
-![Claude trabajando](assets/claude-working.png)
+### Codex
+
+![Codex listo](assets/codex-idle.png)
 ![Codex trabajando](assets/codex-working.png)
+![Codex te necesita](assets/codex-waiting.png)
+![Codex tarea terminada](assets/codex-done.png)
+
+### Claude
+
+![Claude listo](assets/claude-idle.png)
+![Claude trabajando](assets/claude-working.png)
+![Claude te necesita](assets/claude-waiting.png)
+![Claude tarea terminada](assets/claude-done.png)
+
+### Cursor
+
+![Cursor listo](assets/cursor-idle.png)
 ![Cursor trabajando](assets/cursor-working.png)
-![Tarea terminada](assets/muse-done.png)
+![Cursor te necesita](assets/cursor-waiting.png)
+![Cursor tarea terminada](assets/cursor-done.png)
+
+### Muse
+
+![Muse listo](assets/muse-idle.png)
+![Muse trabajando](assets/muse-working.png)
+![Muse te necesita](assets/muse-waiting.png)
+![Muse tarea terminada](assets/muse-done.png)
 
 ## Las mascotas
 
@@ -35,7 +57,7 @@ Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mant
 ./install.sh --uninstall
 ```
 
-Requiere un MacBook Pro con Touch Bar y las herramientas de línea de comandos de Xcode (`swiftc`). Sin Touch Bar, la mascota vive en la barra de menú.
+Requiere un MacBook Pro con Touch Bar (ver la lista de compatibles abajo) y las herramientas de línea de comandos de Xcode (`swiftc`). Si tu Mac no tiene Touch Bar, el instalador te lo dice y no instala nada: sin Touch Bar, esta app no tiene gracia.
 
 ## Mac compatibles (todos los que tienen Touch Bar)
 
