@@ -1,7 +1,6 @@
-# Build output (recreate with ./build.sh)
-build/
-
-# Reference screen recordings (kept locally, not part of the project)
-*.mov
-
+*.app/
+AppIcon.iconset/
+build-status.txt
+*.log
+verify.txt
 .DS_Store

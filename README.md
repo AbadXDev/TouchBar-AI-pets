@@ -1,57 +1,59 @@
-# Touchbar Claude
+# TouchBar AI Pets ✨
 
-A little Claude guy on your MacBook Touch Bar that shows what Claude Code is doing!
+Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué está haciendo cada IA sin abrir el chat.
 
-## What it shows
+![Trabajando](assets/touchbar-trabajando.jpg)
+![Listo](assets/touchbar-listo.jpg)
 
-#### Ready
-<img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 11 59 PM" src="https://github.com/user-attachments/assets/058f16f5-76c1-4f45-9292-b77e7c42cda8" />
+## Las mascotas
 
-#### Building
-<img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 12 16 PM" src="https://github.com/user-attachments/assets/f3cc5c26-6fd3-4e77-859f-e0691de239e5" />
+| Mascota | IA | Cómo se detecta |
+|---|---|---|
+| 🧁 **Muse** (crema con chispita) | Muse (Meta AI) | Estado real desde `state.json` (ver abajo) |
+| 🌀 **Codex** (verde con remolino) | ChatGPT / Codex (OpenAI) | App abierta y al frente |
+| 🧊 **Cursor** (cubo gris) | Cursor | App abierta y al frente |
 
-#### Needs you
-<img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 14 10 PM" src="https://github.com/user-attachments/assets/0b59dc49-53f1-4e6f-96f6-c5e7075de15d" />
+En modo **Automática** la Touch Bar muestra la mascota de la IA que está en uso: Muse manda cuando está trabajando, esperando o recién terminó; si no, aparece la IA que tengas al frente. También puedes fijar una mascota desde el menú de la barra de menú.
 
-#### Done
-<img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 12 22 PM" src="https://github.com/user-attachments/assets/a2861c89-4eed-4410-bb4d-6cda91e292b5" /><img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 12 19 PM" src="https://github.com/user-attachments/assets/7c75d239-2dea-45ea-bd3e-bbdf167442d4" />
+## Estados
 
-## Tap and hold
+- **Listo** — esperando
+- **Trabajando…** — en una tarea (con cronómetro en el caso de Muse)
+- **Te necesito** — espera tu respuesta o un permiso
+- **¡Listo!** — terminó (con confeti 🎉)
 
-- **Tap** the mascot to jump back to your Claude session.
-- **Hold** the mascot to see more: the model, how much context is used, and your usage limits.
+Tocar la mascota en la Touch Bar trae al frente la app de esa IA.
 
-<img width="1085" height="30" alt="Touch Bar Shot 2026-11-20 at 5 14 20 PM" src="https://github.com/user-attachments/assets/3831dce5-7ea0-47c0-8e76-859f89dd1ff4" />
+## Instalación
 
-## Install
-
-Open Terminal and go to the project folder:
 ```bash
-cd path/to/touchbar-claude
-```
-
-Run the installer. It builds the app, sets up the Claude Code hooks and starts it:
-```bash
-./install.sh
-```
-
-To have it start on its own every time you log in, run this once instead:
-```bash
-./install.sh --login
-```
-
-## Everyday use
-
-You only need to install once. After that:
-
-- **Start it** (for example after restarting your Mac): `open "build/Touchbar Claude.app"`
-- **After changing the code:** `./build.sh`, then quit Touchbar Claude from its menu bar icon and open it again
-- **Preview an animation:** menu bar icon → Preview animation
-- **Stop it:** menu bar icon → Quit Touchbar Claude
-
-<img width="307" height="233" alt="image" src="https://github.com/user-attachments/assets/55aa0922-937b-41c1-bb30-450b2f58749b" />
-
-## Uninstall
-```bash
+./install.sh          # compila, instala el arranque automático y la abre
 ./install.sh --uninstall
 ```
+
+Requiere un MacBook Pro con Touch Bar (13" con M1/M2) y las herramientas de línea de comandos de Xcode (`swiftc`). Sin Touch Bar, la mascota vive en la barra de menú.
+
+## Estado de Muse
+
+La mascota de Muse lee `~/Library/Application Support/TouchBarMuse/state.json`:
+
+```json
+{"state":"working","task":"Compilando el proyecto","since":1795933706}
+```
+
+`state` puede ser `idle`, `working`, `waiting` o `done`. El script `musebar.sh` lo escribe por ti:
+
+```bash
+./musebar.sh working "Compilando el proyecto"
+./musebar.sh done "Proyecto compilado"
+```
+
+---
+
+**English:** Pixel-art AI pets (Muse, Codex, Cursor) living in your MacBook's Touch Bar, showing what each AI is doing — idle, working, needs you, or done. Auto-detects which AI app is in use. Build with `./install.sh`.
+
+## Créditos
+
+Inspirado en [touchbar-claude](https://github.com/nokzon/touchbar-claude) de **nokzon** (este repo es un fork). La implementación de TouchBar AI Pets —mascotas múltiples, detección automática, icono y textos en español— es de **AbadXDev**.
+
+Licencia MIT.
