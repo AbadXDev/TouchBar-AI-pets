@@ -40,12 +40,12 @@ def main():
         save(cfg)
         print("Integración retirada de ~/.claude/settings.json (respaldo en settings.json.bak-touchbar)")
         return
-    cfg["statusLine"] = {"type": "command", "command": f"python3 {STATUSLINE}"}
+    cfg["statusLine"] = {"type": "command", "command": f'python3 "{STATUSLINE}"'}
     hooks = cfg.setdefault("hooks", {})
     for ev in EVENTS:
         entries = hooks.setdefault(ev, [])
         if not any(is_ours(x.get("command", "")) for h in entries for x in h.get("hooks", [])):
-            entries.append({"hooks": [{"type": "command", "command": f"python3 {HOOK}"}]})
+            entries.append({"hooks": [{"type": "command", "command": f'python3 "{HOOK}"'}]})
     save(cfg)
     print("Integración instalada en ~/.claude/settings.json (respaldo en settings.json.bak-touchbar)")
 
