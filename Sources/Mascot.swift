@@ -14,7 +14,7 @@ enum Pet: String, CaseIterable {
         case .muse: return "Muse"
         case .claude: return "Claude"
         case .codex: return "Codex"
-        case .cursor: return "Cursor"
+        case .cursor: return "Grok Build"
         }
     }
 }

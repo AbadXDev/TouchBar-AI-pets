@@ -28,12 +28,12 @@ Pixel-art AI pets living in your MacBook Pro's Touch Bar, showing what each AI i
 ![Claude needs you](assets/claude-waiting.png)
 ![Claude task finished](assets/claude-done.png)
 
-### Cursor
+### Grok Build
 
-![Cursor ready](assets/cursor-idle.png)
-![Cursor working](assets/cursor-working.png)
-![Cursor needs you](assets/cursor-waiting.png)
-![Cursor task finished](assets/cursor-done.png)
+![Grok Build ready](assets/cursor-idle.png)
+![Grok Build working](assets/cursor-working.png)
+![Grok Build needs you](assets/cursor-waiting.png)
+![Grok Build task finished](assets/cursor-done.png)
 
 ### Muse
 
@@ -49,7 +49,7 @@ Pixel-art AI pets living in your MacBook Pro's Touch Bar, showing what each AI i
 | 🧁 **Muse** (cream with a spark) | Muse (Meta AI) | Real state from `state.json` (see below) |
 | ✳️ **Claude** (clay with an asterisk) | Claude / Claude Code (Anthropic) | App open and, with the Claude Code integration included in this repo, real Claude Code state |
 | 🌀 **Codex** (green with a swirl) | ChatGPT / Codex (OpenAI) | App open and in front |
-| 🧊 **Cursor** (gray cube) | Cursor | App open and in front |
+| 🧊 **Grok Build** (gray cube) | Grok Build (formerly Cursor) | App open and in front |
 
 In **Automatic** mode, the Touch Bar shows the pet of the AI in use: the AI you're using wins when it's working, waiting, or just finished; otherwise, the AI you have in front appears. You can also pin a pet from the menu bar menu.
 
@@ -60,7 +60,7 @@ In **Automatic** mode, the Touch Bar shows the pet of the AI in use: the AI you'
 - **Needs you** — waiting for your reply or a permission
 - **Done!** — finished (with confetti 🎉)
 
-Tapping the pet in the Touch Bar brings that AI's app to the front. And if you **press and hold** it, it shows more details about that AI: for Muse, the current task and elapsed time; for Claude, the model, context used and limits (with the Claude Code integration included in this repo) or its active sessions; for Codex and Cursor, whether the app is in front or in the background. It returns on its own after 8 seconds.
+Tapping the pet in the Touch Bar brings that AI's app to the front. And if you **press and hold** it, it shows more details about that AI: for Muse, the current task and elapsed time; for Claude, the model, context used and limits (with the Claude Code integration included in this repo) or its active sessions; for Codex and Grok Build, whether the app is in front or in the background. It returns on its own after 8 seconds.
 
 ## Download and install (recommended)
 

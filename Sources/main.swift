@@ -6,10 +6,10 @@ func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 func Lf(_ key: String, _ args: CVarArg...) -> String { String(format: L(key), arguments: args) }
 
 // TouchBar AI Pets — mascotas de IA en la Touch Bar (y en la barra de menú como respaldo).
-// Mascotas: Muse, Codex (ChatGPT) y Cursor. En modo automático detecta qué IA está en uso:
+// Mascotas: Muse, Codex (ChatGPT) y Grok Build (antes Cursor). En modo automático detecta qué IA está en uso:
 // - Muse: su estado real viene de ~/Library/Application Support/TouchBarMuse/state.json
 //   {"state":"idle|working|waiting|done","task":"texto","since":1234567890}
-// - Codex y Cursor: se detectan por la app abierta y al frente (heurística honesta).
+// - Codex y Grok Build: se detectan por la app abierta y al frente (heurística honesta).
 
 // MARK: - API privada de la Touch Bar (las mismas llamadas que usan Pock / MTMR)
 
@@ -57,7 +57,7 @@ enum AIDetector {
         let bundle = (app.bundleIdentifier ?? "").lowercased()
         let name = (app.localizedName ?? "").lowercased()
         if bundle == "com.openai.chat" || bundle.contains("openai") || name.contains("chatgpt") || name.contains("codex") { return .codex }
-        if bundle.contains("todesktop") || name == "cursor" { return .cursor }
+        if bundle.contains("todesktop") || name == "cursor" || name.contains("grok build") { return .cursor }
         if bundle.contains("anthropic") || name.contains("claude") { return .claude }
         if name.contains("muse") { return .muse }
         return nil
@@ -682,7 +682,7 @@ if let idx = CommandLine.arguments.firstIndex(of: "--render-screenshots"), idx +
         (.claude, .working, "Trabajando...", "Claude · Editando archivos · 1m 12s"),
         (.claude, .done, "¡Listo!", "Claude · Tarea terminada"),
         (.codex, .working, "Trabajando...", "Codex · En uso ahora"),
-        (.cursor, .working, "Trabajando...", "Cursor · En uso ahora"),
+        (.cursor, .working, "Trabajando...", "Grok Build · En uso ahora"),
     ]
     for (pet, mood, title, subtitle) in scenes {
         let scene = Scene(pet: pet, mood: mood, t: 1.2, title: title, subtitle: subtitle)
@@ -728,9 +728,9 @@ if let idx = CommandLine.arguments.firstIndex(of: "--render-screenshots"), idx +
         (.codex, .idle, "Listo", "Codex · En espera", "codex-idle"),
         (.codex, .waiting, "Te necesito", "Codex · Te necesita", "codex-waiting"),
         (.codex, .done, "¡Listo!", "Codex · Tarea terminada", "codex-done"),
-        (.cursor, .idle, "Listo", "Cursor · En espera", "cursor-idle"),
-        (.cursor, .waiting, "Te necesito", "Cursor · Te necesita", "cursor-waiting"),
-        (.cursor, .done, "¡Listo!", "Cursor · Tarea terminada", "cursor-done"),
+        (.cursor, .idle, "Listo", "Grok Build · En espera", "cursor-idle"),
+        (.cursor, .waiting, "Te necesito", "Grok Build · Te necesita", "cursor-waiting"),
+        (.cursor, .done, "¡Listo!", "Grok Build · Tarea terminada", "cursor-done"),
     ]
     for (pet, mood, title, subtitle, name) in extraScenes {
         let sc = Scene(pet: pet, mood: mood, t: 1.2, title: title, subtitle: subtitle, details: [])

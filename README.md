@@ -28,12 +28,12 @@ Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué 
 ![Claude te necesita](assets/claude-waiting.png)
 ![Claude tarea terminada](assets/claude-done.png)
 
-### Cursor
+### Grok Build
 
-![Cursor listo](assets/cursor-idle.png)
-![Cursor trabajando](assets/cursor-working.png)
-![Cursor te necesita](assets/cursor-waiting.png)
-![Cursor tarea terminada](assets/cursor-done.png)
+![Grok Build listo](assets/cursor-idle.png)
+![Grok Build trabajando](assets/cursor-working.png)
+![Grok Build te necesita](assets/cursor-waiting.png)
+![Grok Build tarea terminada](assets/cursor-done.png)
 
 ### Muse
 
@@ -49,7 +49,7 @@ Mascotas de IA en pixel art en la Touch Bar de tu MacBook Pro: te muestran qué 
 | 🧁 **Muse** (crema con chispita) | Muse (Meta AI) | Estado real desde `state.json` (ver abajo) |
 | ✳️ **Claude** (arcilla con asterisco) | Claude / Claude Code (Anthropic) | App abierta y, con la integración de Claude Code incluida en este repo, estado real de Claude Code |
 | 🌀 **Codex** (verde con remolino) | ChatGPT / Codex (OpenAI) | App abierta y al frente |
-| 🧊 **Cursor** (cubo gris) | Cursor | App abierta y al frente |
+| 🧊 **Grok Build** (cubo gris) | Grok Build (antes Cursor) | App abierta y al frente |
 
 En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en uso: la IA que uses manda cuando está trabajando, esperando o cuando recién terminó; si no, aparece la IA que tengas al frente. También puedes fijar una mascota desde el menú de la barra de menú.
 
@@ -60,7 +60,7 @@ En modo **Automática**, la Touch Bar muestra la mascota de la IA que está en u
 - **Te necesito** — espera tu respuesta o un permiso
 - **¡Listo!** — terminó (con confeti 🎉)
 
-Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (con la integración de Claude Code incluida en este repo) o sus sesiones activas; en Codex y Cursor, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
+Tocar la mascota en la Touch Bar trae al frente la app de esa IA. Y si la **mantienes presionada**, muestra más detalles de esa IA: en Muse, la tarea en curso y el tiempo; en Claude, el modelo, el contexto usado y los límites (con la integración de Claude Code incluida en este repo) o sus sesiones activas; en Codex y Grok Build, si la app está al frente o en segundo plano. Vuelve sola a los 8 segundos.
 
 ## Descargar e instalar (recomendado)
 
